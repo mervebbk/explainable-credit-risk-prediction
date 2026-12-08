@@ -45,28 +45,35 @@ t1, t2, t3, t4, sekme5 = st.tabs(["Başvuru", "Toplu tahmin", "Maliyet analizi",
 t5 = sekme5
 
 with t1:
+    profiller = pd.read_csv(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "external", "ornek_profiller.csv"))
+    secim = st.selectbox("Örnek profil (sentetik)", ["Kendim gireceğim", *profiller["profil"]])
+    o = None if secim == "Kendim gireceğim" else profiller[profiller["profil"] == secim].iloc[0]
+
+    def v(sutun, varsayilan):
+        return varsayilan if o is None else int(o[sutun])
+
     st.header("Kredi Kartı Bilgileriniz")
     sol, sag = st.columns(2)
     with sol:
-        kart_limiti = st.number_input("Toplam kart limiti (TL)", min_value=1000, value=50000, step=1000)
-        ort_borc = st.number_input("Son 6 ayda ortalama aylık ekstre borcu (TL)", min_value=0, value=15000, step=500)
-        ort_odeme = st.number_input("Son 6 ayda ortalama aylık ödediğiniz tutar (TL)", min_value=0, value=5000, step=500)
-        yas = st.number_input("Yaş", min_value=18, max_value=79, value=30)
+        kart_limiti = st.number_input("Toplam kart limiti (TL)", min_value=1000, value=v("toplam_kart_limiti_tl", 50000), step=1000)
+        ort_borc = st.number_input("Son 6 ayda ortalama aylık ekstre borcu (TL)", min_value=0, value=v("kart_borcu_tl", 15000), step=500)
+        ort_odeme = st.number_input("Son 6 ayda ortalama aylık ödediğiniz tutar (TL)", min_value=0, value=v("aylik_odenen_tl", 5000), step=500)
+        yas = st.number_input("Yaş", min_value=18, max_value=79, value=v("yas", 30))
     with sag:
-        gecikme_sayisi = st.slider("Son 6 ayda kaç ay ödeme gecikti?", 0, 6, 0)
-        en_uzun = st.slider("En uzun gecikme (ay)", 0, 8, 0)
+        gecikme_sayisi = st.slider("Son 6 ayda kaç ay ödeme gecikti?", 0, 6, v("son_6_ay_gecikme_sayisi", 0))
+        en_uzun = st.slider("En uzun gecikme (ay)", 0, 8, v("en_uzun_gecikme_ay", 0))
         son_ay = st.slider("Son ayda gecikme (ay, 0 = gecikme yok)", 0, 8, 0)
 
     st.header("Kredi Talebiniz")
     k1, k2 = st.columns(2)
     with k1:
-        aylik_gelir = st.number_input("Aylık net gelir (TL)", min_value=0, value=40000, step=1000)
+        aylik_gelir = st.number_input("Aylık net gelir (TL)", min_value=0, value=v("aylik_gelir_tl", 40000), step=1000)
         istenen_tutar = st.number_input("İstediğiniz kredi tutarı (TL)", min_value=1000, value=50000, step=1000)
         vade = st.slider("İstediğiniz vade (ay)", 3, 36, 24)
     with k2:
         mevcut_borc = st.number_input("Mevcut aylık kredi/kart taksit ödemeleriniz (TL)", min_value=0, value=0, step=500)
         gelir_belgesi = st.checkbox("Gelirimi belgeleyebilirim (bordro, vergi levhası, emekli belgesi vb.)", value=True)
-        findeks = st.number_input("Findeks kredi notunuz (bilmiyorsanız 0)", min_value=0, max_value=1900, value=0, step=10)
+        findeks = st.number_input("Findeks kredi notunuz (bilmiyorsanız 0)", min_value=0, max_value=1900, value=v("findeks_notu", 0), step=10)
 
     en_uzun = max(en_uzun, son_ay)
     if gecikme_sayisi == 0 and en_uzun > 0:

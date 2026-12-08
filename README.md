@@ -157,9 +157,9 @@ pip install -r requirements.txt
 - [x] Veri setinin seçilmesi ve temin edilmesi
 - [ ] Keşifsel veri analizi
 - [ ] Veri ön işleme
-- [ ] Makine öğrenmesi modellerinin geliştirilmesi
-- [ ] Model performanslarının değerlendirilmesi
-- [ ] SHAP ve LIME analizleri
+- [x] Makine öğrenmesi modellerinin geliştirilmesi
+- [x] Model performanslarının değerlendirilmesi
+- [x] SHAP ve LIME analizleri
 - [x] Karşı-olgusal açıklamaların geliştirilmesi
 - [x] Maliyet duyarlı karar destek sisteminin oluşturulması
 - [x] Adillik analizi (reports/adalet_analizi.md)
