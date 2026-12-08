@@ -2,20 +2,7 @@ import streamlit as st
 import pandas as pd
 import joblib
 import os
-# Model dosyalarının yolları
-MODEL_YOLU = os.path.join(
-    os.path.dirname(__file__),
-    "..",
-    "models",
-    "credit_risk_model.pkl"
-)
-
-PREPROCESSOR_YOLU = os.path.join(
-    os.path.dirname(__file__),
-    "..",
-    "models",
-    "preprocessor.pkl"
-)
+# Model dosyalarının yolları (proje kökündeki models/ klasörü)
 MODEL_YOLU = os.path.join(
     os.path.dirname(__file__),
     "..",
