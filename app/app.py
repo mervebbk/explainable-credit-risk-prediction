@@ -1,135 +1,66 @@
-import streamlit as st
-import pandas as pd
-import joblib
 import os
-# Model dosyalarının yolları (proje kökündeki models/ klasörü)
-MODEL_YOLU = os.path.join(
-    os.path.dirname(__file__),
-    "..",
-    "models",
-    "credit_risk_model.pkl"
+import sys
+
+import joblib
+import streamlit as st
+
+# src/ klasöründeki ortak kodu kullan (eğitim ve tahmin aynı özellikleri üretir)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
+from decision_support import MODEL_YOLU, karar_ver, meta_yukle  # noqa: E402
+from features import kullanici_ozellikleri  # noqa: E402
+
+st.set_page_config(page_title="Kredi Riski Tahmin Sistemi", page_icon="🏦", layout="wide")
+
+
+@st.cache_resource
+def yukle():
+    return joblib.load(MODEL_YOLU), meta_yukle()
+
+
+model, meta = yukle()
+ESIK_ONAY = meta["esik_onay"]
+ESIK_RED = meta["esik_red"]
+
+st.title("Açıklanabilir Yapay Zekâ Tabanlı Kredi Riski Tahmini")
+st.caption(
+    "Akademik amaçlı karar destek prototipi. Model, Tayvan kredi kartı verisiyle (UCI, 2005) eğitilmiştir; "
+    "gerçek bir kredi başvurusu kararı değildir."
 )
 
-PREPROCESSOR_YOLU = os.path.join(
-    os.path.dirname(__file__),
-    "..",
-    "models",
-    "preprocessor.pkl"
-)
-# Model ve ön işleme nesnesini yükleme
+st.header("Kredi Kartı Bilgileriniz")
+sol, sag = st.columns(2)
+with sol:
+    kart_limiti = st.number_input("Toplam kart limiti (TL)", min_value=1000, value=50000, step=1000)
+    ort_borc = st.number_input("Son 6 ayda ortalama aylık ekstre borcu (TL)", min_value=0, value=15000, step=500)
+    ort_odeme = st.number_input("Son 6 ayda ortalama aylık ödediğiniz tutar (TL)", min_value=0, value=5000, step=500)
+    yas = st.number_input("Yaş", min_value=18, max_value=79, value=30)
+with sag:
+    gecikme_sayisi = st.slider("Son 6 ayda kaç ay ödeme gecikti?", 0, 6, 0)
+    en_uzun = st.slider("En uzun gecikme (ay)", 0, 8, 0)
+    son_ay = st.slider("Son ayda gecikme (ay, 0 = gecikme yok)", 0, 8, 0)
 
-model = joblib.load(MODEL_YOLU)
-preprocessor = joblib.load(PREPROCESSOR_YOLU)
+en_uzun = max(en_uzun, son_ay)
+if gecikme_sayisi == 0 and en_uzun > 0:
+    st.warning("Gecikme ay sayısı 0 iken en uzun gecikme 0'dan büyük olamaz; gecikme ay sayısı 1 kabul edildi.")
+    gecikme_sayisi = 1
 
-st.success("Model başarıyla yüklendi!")
-
-st.header("Müşteri Bilgileri")
-
-limit_bal = st.number_input(
-    "Kredi Limiti",
-    min_value=10000,
-    max_value=1000000,
-    value=100000,
-    step=10000
-)
-
-age = st.number_input(
-    "Yaş",
-    min_value=21,
-    max_value=79,
-    value=35
-)
-
-education = st.selectbox(
-    "Eğitim Durumu",
-    [0, 1, 2, 3, 4, 5, 6]
-)
-
-marriage = st.selectbox(
-    "Medeni Durum",
-    [0, 1, 2, 3]
-)
-
-st.write("Temel müşteri bilgileri giriş alanları hazır.")
-
-st.header("Ödeme Geçmişi")
-
-pay_0 = st.selectbox("Son ödeme durumu", [-2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8])
-pay_2 = st.selectbox("2 ay önceki ödeme durumu", [-2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8])
-pay_3 = st.selectbox("3 ay önceki ödeme durumu", [-2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8])
-pay_4 = st.selectbox("4 ay önceki ödeme durumu", [-2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8])
-pay_5 = st.selectbox("5 ay önceki ödeme durumu", [-2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8])
-pay_6 = st.selectbox("6 ay önceki ödeme durumu", [-2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8])
-
-st.write("Ödeme geçmişi alanları hazır.")
-st.header("Fatura ve Ödeme Tutarları")
-
-bill_values = {}
-
-for i in range(1, 7):
-    bill_values[f"BILL_AMT{i}"] = st.number_input(
-        f"{i}. ay fatura tutarı",
-        value=5000,
-        step=1000,
-        key=f"bill_{i}"
-    )
-
-pay_values = {}
-
-for i in range(1, 7):
-    pay_values[f"PAY_AMT{i}"] = st.number_input(
-        f"{i}. ay ödenen tutar",
-        min_value=0,
-        value=2000,
-        step=500,
-        key=f"payment_{i}"
-    )
-
-st.write("Fatura ve ödeme tutarları alanları hazır.")
-
-st.header("Kredi Riski Tahmini")
-
-if st.button("Tahmin İçin Verileri Hazırla"):
-
-    musteri_verisi = pd.DataFrame([{
-        "LIMIT_BAL": limit_bal,
-        "EDUCATION": education,
-        "MARRIAGE": marriage,
-        "AGE": age,
-        "PAY_0": pay_0,
-        "PAY_2": pay_2,
-        "PAY_3": pay_3,
-        "PAY_4": pay_4,
-        "PAY_5": pay_5,
-        "PAY_6": pay_6,
-        **bill_values,
-        **pay_values
-    }])
-
-    st.success("Müşteri bilgileri başarıyla hazırlandı!")
-
-    st.dataframe(musteri_verisi)
-        # Veriyi model için dönüştürme
-    musteri_islenmis = preprocessor.transform(musteri_verisi)
-
-    # Temerrüt risk tahmini
-    risk_olasiligi = model.predict_proba(musteri_islenmis)[0][1]
+if st.button("Riski Hesapla", type="primary"):
+    girdi = kullanici_ozellikleri(kart_limiti, ort_borc, ort_odeme, gecikme_sayisi, en_uzun, son_ay, yas)
+    risk = float(model.predict_proba(girdi)[0, 1])
+    karar = karar_ver(risk, ESIK_ONAY, ESIK_RED)
 
     st.subheader("Tahmin Sonucu")
-
-    st.metric(
-        "Temerrüt Risk Skoru",
-        f"%{risk_olasiligi * 100:.2f}"
-    )
-        # Karar destek mekanizması
-    if risk_olasiligi < 0.20:
-        karar = "Onayla"
-        st.success(f"Kredi Kararı: {karar}")
-
-    elif risk_olasiligi < 0.40:
-        karar = "Manuel İnceleme"
-        st.warning(f"Kredi Kararı: {karar}")
-
+    st.metric("Temerrüt Risk Olasılığı", f"%{risk * 100:.1f}")
+    if karar == "Onayla":
+        st.success(f"Karar önerisi: {karar}")
+    elif karar == "Manuel İnceleme":
+        st.warning(f"Karar önerisi: {karar}")
     else:
-        karar = "Reddet"
-        st.error(f"Kredi Kararı: {karar}")
+        st.error(f"Karar önerisi: {karar}")
+
+    st.caption(
+        f"Karar bölgeleri: %{ESIK_ONAY * 100:.0f} altı Onayla, %{ESIK_ONAY * 100:.0f}-%{ESIK_RED * 100:.0f} "
+        f"Manuel İnceleme, %{ESIK_RED * 100:.0f} ve üzeri Reddet."
+    )
+    with st.expander("Modele giren özellikler"):
+        st.dataframe(girdi)
