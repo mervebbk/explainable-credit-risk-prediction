@@ -26,7 +26,8 @@ bireysel kredi kararlarını doğrudan temsil etmez. Türkiye uyarlaması oransa
 | Findeks kredi notu bantları (1-1900) | `data/external/findeks_bantlari.csv` | Eklendi |
 | TCMB EVDS faiz istatistikleri | Ortalama kredi faizi (API anahtarı gerekir) | Yapılacak, seri kodu doğrulanmalı |
 | BDDK kararları (bddk.org.tr) | Yasal sınırlar (kart limiti / gelir vb.) | Yapılacak, resmi siteden teyit edilmeli |
-| Banka kriterleri | `data/external/banka_kriterleri.csv` | Elle doldurulacak, her satıra kaynak URL ve tarih yazılacak |
+| BDDK vade kademeleri | `data/external/bddk_vade_kurallari.csv` | Eklendi (bankaların sayfalarından, BDDK metniyle teyit edilmeli) |
+| Banka kriterleri ve referans faiz | `data/external/banka_kriterleri.csv` | 13 banka eklendi; resmi site veya ikincil kaynak, her satırda URL ve tarih |
 
 ## 3. Sentetik / örnek veri
 
@@ -36,3 +37,12 @@ temsil etmez. Uygulamanın Türkiye senaryolarında nasıl davrandığını gös
 ## 4. Ham veri kuralı
 
 Ham veri değiştirilmez. İşlenmiş veriler `data/processed/` altına yazılır.
+
+## 5. Banka modülünün sınırları
+
+- Bankaların onay kriterleri ve risk iştahı kamuya açık değildir. Modül onay tahmini değil, **ön değerlendirmedir**.
+- Bankaların çoğu asgari gelir ve borç/gelir eşiği yayımlamaz. Yalnızca yaş (18), belgelenmiş gelir, azami vade ve
+  (Akbank için) %50 taksit/gelir sınırı kaynaklıdır. Diğer bankalarda %50 referans değer kullanılır ve bu bir varsayımdır.
+- Referans faizler ikincil bir siteden alınmıştır (Kasım-Aralık 2026), aylık varsayılmıştır ve günlük değişir.
+- Yapı Kredi için kaynak sayfada kural metni okunamadı, Garanti BBVA için faiz alınamadı; eksik faiz yerine diğer bankaların ortancası kullanılır ve ekranda belirtilir.
+- Şekerbank, Fibabanka, Anadolubank, Alternatif Bank ve katılım bankaları henüz eklenmedi.
