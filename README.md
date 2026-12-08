@@ -198,7 +198,7 @@ pip install -r requirements.txt
 - [ ] SHAP ve LIME analizleri
 - [ ] Karşı-olgusal açıklamaların geliştirilmesi
 - [ ] Maliyet duyarlı karar destek sisteminin oluşturulması
-- [ ] Adillik ve etik analizlerinin gerçekleştirilmesi
+- [x] Adillik analizi (reports/adalet_analizi.md)
 - [ ] Streamlit uygulamasının geliştirilmesi
 - [ ] Final raporu ve sunumun hazırlanması
 
@@ -216,3 +216,10 @@ Veri setlerinden kaynaklanabilecek yanlılıklar, model sınırlılıkları ve a
 - Ekip Üyesi 2: [Meryem Başıbüyük]
 
 
+
+## Uygulamayı Çalıştırma
+
+```bash
+streamlit run app/app.py
+python src/adalet_analizi.py
+```
