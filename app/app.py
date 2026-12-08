@@ -10,6 +10,7 @@ import pandas as pd  # noqa: E402
 
 import analiz  # noqa: E402
 import bank_matching  # noqa: E402
+import xai  # noqa: E402
 from decision_support import MODEL_YOLU, karar_ver, meta_yukle  # noqa: E402
 from features import kullanici_ozellikleri, oransal_ozellikler  # noqa: E402
 
@@ -40,7 +41,8 @@ def test_hazirla():
 
 
 df_test, X_test, p_test = test_hazirla()
-t1, t2, t3, t4 = st.tabs(["Başvuru", "Toplu tahmin", "Maliyet analizi", "Adalet analizi"])
+t1, t2, t3, t4, sekme5 = st.tabs(["Başvuru", "Toplu tahmin", "Maliyet analizi", "Adalet analizi", "Türkiye görünümü"])
+t5 = sekme5
 
 with t1:
     st.header("Kredi Kartı Bilgileriniz")
@@ -71,6 +73,9 @@ with t1:
         st.warning("Gecikme ay sayısı 0 iken en uzun gecikme 0'dan büyük olamaz; gecikme ay sayısı 1 kabul edildi.")
         gecikme_sayisi = 1
 
+    if yas < 21:
+        st.warning("Eğitim verisinde 21 yaş altı yok; bu yaş için tahmin güvenilir değildir.")
+
     if st.button("Riski Hesapla", type="primary"):
         girdi = kullanici_ozellikleri(kart_limiti, ort_borc, ort_odeme, gecikme_sayisi, en_uzun, son_ay, yas)
         risk = float(model.predict_proba(girdi)[0, 1])
@@ -96,6 +101,12 @@ with t1:
         st.caption("Pozitif değer: bu bilgi, tipik müşteriye göre riski artırıyor.")
         etki = analiz.aciklama(model, girdi, X_test)
         st.bar_chart(etki)
+        for ad, fonk in (("SHAP", xai.shap_etkileri), ("LIME", xai.lime_etkileri)):
+            st.subheader(f"{ad} açıklaması")
+            try:
+                st.bar_chart(fonk(model, girdi, X_test))
+            except ImportError:
+                st.info(f"{ad} için: pip install {ad.lower()}")
         st.subheader("Ne farklı olsaydı?")
         st.dataframe(analiz.senaryolar(model, girdi), hide_index=True)
         st.download_button(
@@ -173,3 +184,10 @@ with t4:
     st.dataframe(ozet, hide_index=True)
     st.dataframe(tablo_adalet, hide_index=True)
     st.caption("Modelin girdileri arasında yaş vardır; cinsiyet, eğitim ve medeni durum yoktur.")
+
+with t5:
+    tbb = pd.read_csv(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "external", "tbb_takip.csv"))
+    st.subheader("Yasal takibe giren kişi sayısı (aylık)")
+    st.line_chart(tbb.set_index("donem")[["kredi_karti_takip_kisi", "bireysel_kredi_takip_kisi"]])
+    st.caption("TBB Risk Merkezi verileri, haber sitesi (alomaliye.com) aktarımıyla. Yalnızca bağlam içindir; "
+               "model bu verilerle eğitilmemiştir ve tahmini değiştirmez.")

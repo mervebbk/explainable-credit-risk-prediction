@@ -34,7 +34,7 @@ Projenin temel amacı, kredi risk değerlendirme süreçlerinde tahmin başarıs
 
 ### 2. Makine Öğrenmesi Modelleri
 
-Projede aşağıdaki algoritmaların kullanılması planlanmaktadır:
+Projede aşağıdaki algoritmaların kullanılması hedeflenmiştir:
 
 - Lojistik Regresyon
 - Random Forest
@@ -72,7 +72,7 @@ Sistem, verilen kararların arkasındaki temel faktörleri de kullanıcıya aç�
 
 ### 5. Uygulama Geliştirme
 
-Geliştirilen sistemin kullanıcılarla etkileşim kurabilmesi için Streamlit kullanılarak bir web arayüzü oluşturulması planlanmaktadır.
+Geliştirilen sistemin kullanıcılarla etkileşim kurabilmesi için Streamlit kullanılarak bir web arayüzü oluşturulması hedeflenmiştir.
 
 Uygulamada bulunması planlanan özellikler:
 
@@ -99,50 +99,14 @@ Uygulamada bulunması planlanan özellikler:
 ## Proje Klasör Yapısı
 
 ```text
-explainable-credit-risk-prediction/
-│
-├── data/
-│   ├── raw/
-│   └── processed/
-│
-├── notebooks/
-│   ├── 01_veri_kesifsel_analiz.ipynb
-│   ├── 02_veri_on_isleme.ipynb
-│   ├── 03_model_egitimi.ipynb
-│   └── 04_model_aciklanabilirligi.ipynb
-│
-├── src/
-│   ├── preprocessing.py
-│   ├── train.py
-│   ├── evaluate.py
-│   ├── explainability.py
-│   └── decision_support.py
-│
-├── app/
-│   └── app.py
-│
-├── models/
-│
-├── reports/
-│
-├── requirements.txt
-├── .gitignore
-└── README.md
+app/  src/  tests/  data/  models/  notebooks/  reports/  docs/
 ```
 
 ## Veri Seti
 
-Projede açık kaynaklı kredi risk veri setlerinden yararlanılması planlanmaktadır.
+UCI Default of Credit Card Clients (Tayvan, 2005; CC BY 4.0). Türkiye verisi yalnızca bağlam ve banka kuralları için kullanılır.
 
-Değerlendirilecek olası veri setleri:
-
-- UCI German Credit
-- UCI Default of Credit Card Clients
-- Give Me Some Credit
-
-Kullanılacak veri seti, kapsam ve uygunluk değerlendirmesi sonrasında belirlenecektir.
-
-Veri setlerinin kaynakları, lisansları ve kullanım koşulları proje kapsamında belgelenecektir.
+Test sonuçları: ROC-AUC 0.7652, PR-AUC 0.5509, KS 0.4129, Brier 0.138.
 
 ## Kurulum
 
@@ -188,18 +152,18 @@ pip install -r requirements.txt
 
 ## Proje Geliştirme Durumu
 
-- [ ] GitHub repository oluşturulması
-- [ ] Python çalışma ortamının hazırlanması
-- [ ] Veri setinin seçilmesi ve temin edilmesi
+- [x] GitHub repository oluşturulması
+- [x] Python çalışma ortamının hazırlanması
+- [x] Veri setinin seçilmesi ve temin edilmesi
 - [ ] Keşifsel veri analizi
 - [ ] Veri ön işleme
 - [ ] Makine öğrenmesi modellerinin geliştirilmesi
 - [ ] Model performanslarının değerlendirilmesi
 - [ ] SHAP ve LIME analizleri
-- [ ] Karşı-olgusal açıklamaların geliştirilmesi
-- [ ] Maliyet duyarlı karar destek sisteminin oluşturulması
+- [x] Karşı-olgusal açıklamaların geliştirilmesi
+- [x] Maliyet duyarlı karar destek sisteminin oluşturulması
 - [x] Adillik analizi (reports/adalet_analizi.md)
-- [ ] Streamlit uygulamasının geliştirilmesi
+- [x] Streamlit uygulamasının geliştirilmesi
 - [ ] Final raporu ve sunumun hazırlanması
 
 ## Etik İlkeler ve Sınırlılıklar
