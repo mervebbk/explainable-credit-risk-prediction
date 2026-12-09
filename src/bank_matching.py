@@ -1,9 +1,11 @@
-"""Banka bazlı ön uygunluk değerlendirmesi ("Hangi bankada şansım ne?").
+"""Banka ön uygunluk ve maliyet karşılaştırması.
 
 ÖNEMLİ SINIRLAR
 - Bankaların gerçek onay kriterleri ve risk iştahı kamuya açık DEĞİLDİR; bu modül bir bankanın
   başvuruyu onaylayacağını söyleyemez. Yalnızca (1) ML modelinin temerrüt riskini, (2) bankaların
   yayımladığı kamuya açık şartları ve (3) taksit yükünü birleştiren bir ÖN DEĞERLENDİRME üretir.
+- Model, kredi kartı temerrüdü verisiyle (UCI, Tayvan 2005) eğitilmiştir; ihtiyaç kredisi için sonuç yalnızca
+  bir ön değerlendirmedir. "İhtimal" etiketi (Yüksek/Orta/Düşük) tüm bankalar için aynı model kararından gelir.
 - Aynı kişi için ML riski bankadan bağımsızdır. Bankalar arasındaki fark, yayımlanan şartlardan
   (yaş, belge, azami vade, taksit/gelir sınırı) ve referans faiz oranından gelir.
 - Referans faizler ikincil bir karşılaştırma sitesinden alınmıştır, tarihlidir ve günlük değişir.

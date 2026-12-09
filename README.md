@@ -1,12 +1,10 @@
-# explainable-credit-risk-prediction
-Explainable AI-based Credit Risk Prediction and Decision Support System using Machine Learning, SHAP, and LIME.
 # Açıklanabilir Yapay Zekâ Tabanlı Kredi Riski Tahmini ve Karar Destek Sistemi
 
 ## Proje Hakkında
 
 Bu proje, makine öğrenmesi ve açıklanabilir yapay zekâ (Explainable Artificial Intelligence - XAI) yöntemlerini kullanarak kredi riskini tahmin eden ve model kararlarını açıklayan bir karar destek sistemi geliştirmeyi amaçlamaktadır.
 
-Geliştirilecek sistem, kredi başvurusunda bulunan kişilerin kredi geri ödeme durumlarına ilişkin risk olasılıklarını tahmin edecek ve bu tahminlerin hangi faktörlerden etkilendiğini açıklayacaktır.
+Geliştirilen sistem, kredi başvurusunda bulunan kişilerin kredi geri ödeme durumlarına ilişkin risk olasılıklarını tahmin edecek ve bu tahminlerin hangi faktörlerden etkilendiğini açıklayacaktır.
 
 Bunun yanı sıra tahmin edilen risk olasılıkları, belirlenen risk eşikleri ve maliyet analizleri doğrultusunda karar destek mekanizmasına aktarılacaktır.
 
@@ -34,11 +32,14 @@ Projenin temel amacı, kredi risk değerlendirme süreçlerinde tahmin başarıs
 
 ### 2. Makine Öğrenmesi Modelleri
 
-Projede aşağıdaki algoritmaların kullanılması hedeflenmiştir:
+Üç algoritma 5 katlı çapraz doğrulama ile karşılaştırılmıştır (`reports/model_karsilastirma.md`):
 
 - Lojistik Regresyon
 - Random Forest
 - XGBoost
+
+Farklar küçüktür (ROC-AUC 0.752 / 0.769 / 0.770). Uygulamada **sigmoid ile kalibre edilmiş Random Forest** kullanılır
+(6 oransal özellik, `python src/train.py`); gerekçe ve karşılaştırmalar `docs/model_notlari.md` içindedir.
 
 Modeller aşağıdaki performans metrikleri üzerinden değerlendirilecektir:
 
@@ -52,36 +53,35 @@ Modeller aşağıdaki performans metrikleri üzerinden değerlendirilecektir:
 
 ### 3. Açıklanabilir Yapay Zekâ (XAI)
 
-Model tahminlerinin anlaşılabilir ve yorumlanabilir olmasını sağlamak amacıyla aşağıdaki yöntemler kullanılacaktır:
+Model tahminlerinin anlaşılabilir ve yorumlanabilir olmasını sağlamak amacıyla aşağıdaki yöntemler kullanılır veya planlanır:
 
-- SHAP (SHapley Additive exPlanations)
-- LIME (Local Interpretable Model-agnostic Explanations)
-- Global Özellik Önem Analizi
-- Yerel Tahmin Açıklamaları
-- Karşı-Olgusal Açıklamalar (Counterfactual Explanations)
+- SHAP (SHapley Additive exPlanations): yerel açıklama, uygulamada mevcut
+- LIME (Local Interpretable Model-agnostic Explanations): yerel açıklama, uygulamada mevcut
+- Medyan referanslı özellik etkisi ve sabit "ne farklı olsaydı?" senaryoları (hiç gecikme olmasaydı, borç ödenseydi, limit kullanımı yarıya inseydi): mevcut
+- Global özellik önem analizi (SHAP özet grafiği): **planlanıyor**
+- Kısıtlı (gerçekçi/uygulanabilir) karşı-olgusal açıklama araması: **planlanıyor**; şu an yalnızca sabit senaryolar vardır
 
 ### 4. Karar Destek Sistemi
 
-Model tarafından hesaplanan risk olasılıkları, belirlenen eşik değerleri ve maliyet analizi doğrultusunda üç farklı karar kategorisine dönüştürülecektir:
+Model tarafından hesaplanan risk olasılıkları, belirlenen eşik değerleri (0.21 / 0.50) ve maliyet analizi doğrultusunda üç farklı karar kategorisine dönüştürülür:
 
 - **Onay:** Düşük riskli başvurular.
 - **Manuel İnceleme:** Orta seviyede risk taşıyan başvurular.
 - **Red:** Yüksek riskli başvurular.
 
-Sistem, verilen kararların arkasındaki temel faktörleri de kullanıcıya açıklayacaktır.
+Sistem, verilen kararların arkasındaki temel faktörleri de kullanıcıya açıklar.
 
 ### 5. Uygulama Geliştirme
 
-Geliştirilen sistemin kullanıcılarla etkileşim kurabilmesi için Streamlit kullanılarak bir web arayüzü oluşturulması hedeflenmiştir.
+Sistem, Streamlit ile geliştirilmiş bir web arayüzü sunar (`streamlit run app/app.py`). Uygulamadaki özellikler:
 
-Uygulamada bulunması planlanan özellikler:
-
-- Kredi başvuru bilgi formu
-- Kredi geri ödememe risk olasılığı
-- Karar destek önerisi
-- Bireysel tahmin açıklamaları
-- Global özellik önem grafikleri
-- Farklı senaryoları incelemek için What-if analizi
+- Kredi kartı ve kredi talebi bilgi formu (örnek sentetik profillerle)
+- Kredi geri ödememe (temerrüt) risk olasılığı ve karar önerisi
+- Bireysel tahmin açıklamaları (SHAP, LIME, medyan referanslı etki)
+- Sabit senaryolarla "ne farklı olsaydı?" analizi
+- Banka ön uygunluk ve maliyet karşılaştırması (onay tahmini değildir)
+- Toplu tahmin (CSV), maliyet analizi, adalet analizi, Türkiye bağlam görünümü
+- İsteğe bağlı: hedef popülasyon temerrüt oranı senaryosu (taban oranı düzeltmesi)
 
 ## Kullanılacak Teknolojiler
 
@@ -91,7 +91,7 @@ Uygulamada bulunması planlanan özellikler:
 | Veri İşleme | Pandas, NumPy |
 | Makine Öğrenmesi | Scikit-learn, XGBoost |
 | Açıklanabilir Yapay Zekâ | SHAP, LIME |
-| Veri Görselleştirme | Matplotlib |
+| Veri Görselleştirme | Matplotlib, Streamlit grafikleri |
 | Uygulama Geliştirme | Streamlit |
 | Model Kaydetme | Joblib |
 | Versiyon Kontrolü | Git, GitHub |
@@ -106,7 +106,10 @@ app/  src/  tests/  data/  models/  notebooks/  reports/  docs/
 
 UCI Default of Credit Card Clients (Tayvan, 2005; CC BY 4.0). Türkiye verisi yalnızca bağlam ve banka kuralları için kullanılır.
 
-Test sonuçları: ROC-AUC 0.7652, PR-AUC 0.5509, KS 0.4129, Brier 0.138.
+Test sonuçları (6.000 kişi, bir kez değerlendirildi): ROC-AUC 0.7652, PR-AUC 0.5509, KS 0.4129, Gini 0.5305, Brier 0.138.
+
+**Önemli sınırlılık:** Model Tayvan'daki *kredi kartı* temerrüdünü öğrenmiştir; banka modülü ise Türkiye'de *ihtiyaç kredisi*
+ön uygunluğunu gösterir. Olasılıklar %22,1'lik eğitim taban oranına bağlıdır. Ayrıntı: `docs/model_notlari.md`.
 
 ## Kurulum
 
@@ -115,13 +118,13 @@ Projenin yerel bilgisayarda çalıştırılması için aşağıdaki adımlar izl
 ### 1. Repository'yi klonlama
 
 ```bash
-git clone https://github.com/KULLANICI-ADIN/explainable-credit-risk-prediction.git
+git clone <depo-adresi>
 ```
 
 ### 2. Proje dizinine geçme
 
 ```bash
-cd explainable-credit-risk-prediction
+cd explainable-credit-risk-prediction-main
 ```
 
 ### 3. Sanal ortam oluşturma
@@ -154,16 +157,18 @@ pip install -r requirements.txt
 
 - [x] GitHub repository oluşturulması
 - [x] Python çalışma ortamının hazırlanması
-- [x] Veri setinin seçilmesi ve temin edilmesi
-- [ ] Keşifsel veri analizi
-- [ ] Veri ön işleme
-- [x] Makine öğrenmesi modellerinin geliştirilmesi
+- [x] Veri setinin seçilmesi ve temin edilmesi (`docs/veri_kaynaklari.md`)
+- [x] Keşifsel veri analizi (`notebooks/01_veri_kesifsel_analiz.ipynb`)
+- [x] Veri ön işleme (`notebooks/02_veri_on_isleme.ipynb`, `src/features.py`)
+- [x] Makine öğrenmesi modellerinin geliştirilmesi (`src/train.py`, `src/model_karsilastirma.py`)
 - [x] Model performanslarının değerlendirilmesi
-- [x] SHAP ve LIME analizleri
-- [x] Karşı-olgusal açıklamaların geliştirilmesi
-- [x] Maliyet duyarlı karar destek sisteminin oluşturulması
-- [x] Adillik analizi (reports/adalet_analizi.md)
+- [x] SHAP ve LIME analizleri (`src/xai.py`)
+- [x] Maliyet duyarlı karar destek sisteminin oluşturulması (`src/decision_support.py`)
+- [x] Adillik analizi (`reports/adalet_analizi.md`)
 - [x] Streamlit uygulamasının geliştirilmesi
+- [ ] Kısıtlı karşı-olgusal açıklama araması (şu an yalnızca sabit senaryolar)
+- [ ] Global SHAP özet grafiği ve model karşılaştırmasında güven aralıkları
+- [ ] Dış doğrulama (ikinci veri seti) ve kalibrasyon analizi
 - [ ] Final raporu ve sunumun hazırlanması
 
 ## Etik İlkeler ve Sınırlılıklar
@@ -176,14 +181,16 @@ Veri setlerinden kaynaklanabilecek yanlılıklar, model sınırlılıkları ve a
 
 ## Proje Ekibi
 
-- Ekip Üyesi 1: [Merve Başıbüyük]
-- Ekip Üyesi 2: [Meryem Başıbüyük]
+- Merve Başıbüyük
+- Meryem Başıbüyük
 
 
 
 ## Uygulamayı Çalıştırma
 
 ```bash
-streamlit run app/app.py
-python src/adalet_analizi.py
+python src/train.py              # modeli eğitir, models/ altına yazar
+streamlit run app/app.py         # uygulamayı başlatır
+python src/adalet_analizi.py     # reports/adalet_analizi.md üretir
+python -m unittest discover -s tests
 ```

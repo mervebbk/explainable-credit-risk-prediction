@@ -50,3 +50,18 @@ Bölgeler artan risk sırasındadır (genel temerrüt oranı %22.1).
 
 `models/credit_risk_model.pkl` ve `models/preprocessor.pkl`, `03_model_egitimi.ipynb` çıktısıdır (22 ham
 özellik, ROC-AUC 0.7758). Karşılaştırma için tutuluyor; uygulama artık kullanmıyor.
+
+## Sınırlılıklar: veri ve uygulama alanı uyumsuzluğu
+
+- **Hedef değişken:** UCI verisi, Tayvan'daki kredi kartı müşterilerinin bir sonraki ay temerrüdünü içerir (2005). Uygulamadaki
+  banka modülü ise Türkiye'de ihtiyaç kredisi ön uygunluğunu gösterir. Bu iki alan aynı değildir; model çıktısı ihtiyaç kredisi
+  için doğrulanmış bir risk tahmini olarak yorumlanmamalıdır.
+- **Taban oranı:** Kalibre olasılıklar %22,1'lik eğitim temerrüt oranına bağlıdır. Hedef popülasyonun oranı farklıysa olasılıklar
+  sistematik olarak sapar. `decision_support.taban_orani_duzelt` logit uzayında sabit kaydırma (prior shift düzeltmesi) uygular;
+  uygulamada "Gelişmiş" bölümünden bir **senaryo** olarak denenebilir. Türkiye için doğrulanmış bir temerrüt oranı yoktur
+  (TBB takip sayıları tek başına temerrüt oranı değildir), bu nedenle varsayılan düzeltme uygulanmaz.
+- **Kaymanın kapsamı:** Düzeltme yalnızca taban oranını ele alır; özellik dağılımı ve özellik-temerrüt ilişkisinin Türkiye'de de
+  aynı olduğu varsayımı doğrulanamaz. Dış doğrulama için ikinci bir veri seti (ör. German Credit) ile karşılaştırma yapılması planlanır.
+- **Banka modülü:** Model riski bankadan bağımsızdır; bankalar yalnızca yayımlanan şartlar ve referans faiz bakımından ayrışır.
+  Bu nedenle modül "onay şansı" değil, **ön uygunluk ve maliyet karşılaştırması** olarak sunulur.
+- **Zaman doğrulaması:** Veri yalnızca 6 aylık bir dönemi kapsadığı için zamansal (out-of-time) doğrulama yapılamamaktadır.

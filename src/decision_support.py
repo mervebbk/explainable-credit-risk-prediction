@@ -1,5 +1,6 @@
 """Karar destek kurallari. Esikler tek kaynaktan (models/model_metadata.json) okunur."""
 import json
+import math
 import os
 
 KOK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -19,3 +20,25 @@ def karar_ver(risk_olasiligi: float, esik_onay: float, esik_red: float) -> str:
     if risk_olasiligi < esik_red:
         return "Manuel İnceleme"
     return "Reddet"
+
+
+# UCI egitim verisindeki temerrut orani (30.000 kayit, data/raw/UCI_Credit_Card.csv)
+EGITIM_TEMERRUT_ORANI = 0.2212
+
+
+def taban_orani_duzelt(p: float, kaynak_oran: float = EGITIM_TEMERRUT_ORANI, hedef_oran: float = EGITIM_TEMERRUT_ORANI) -> float:
+    """Temerrut olasiligini farkli bir populasyonun taban oranina uyarlar (prior shift duzeltmesi).
+
+    Model Tayvan verisinde (%22.1 temerrut) kalibre edilmistir. Hedef populasyonun temerrut orani
+    farkliysa, logit uzayinda sabit kaydirma uygulanir: logit(p') = logit(p) + logit(hedef) - logit(kaynak).
+    Yalnizca taban orani degisir; ozellik-temerrut iliskisinin ayni kaldigi varsayilir (guclu bir varsayim).
+    hedef_oran == kaynak_oran ise p degismez.
+    """
+    for ad, d in (("p", p), ("kaynak_oran", kaynak_oran), ("hedef_oran", hedef_oran)):
+        if not 0 < d < 1:
+            if ad == "p" and d in (0, 1):
+                return float(d)
+            raise ValueError(f"{ad} 0 ile 1 arasinda olmali: {d}")
+    logit = lambda x: math.log(x / (1 - x))
+    z = logit(p) + logit(hedef_oran) - logit(kaynak_oran)
+    return 1 / (1 + math.exp(-z))
