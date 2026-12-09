@@ -165,6 +165,7 @@ pip install -r requirements.txt
 - [x] SHAP ve LIME analizleri (`src/xai.py`)
 - [x] Maliyet duyarlı karar destek sisteminin oluşturulması (`src/decision_support.py`)
 - [x] Adillik analizi (`reports/adalet_analizi.md`)
+- [x] Ek özellik ablasyonu (`src/ozellik_deneyi.py`, `reports/ozellik_deneyi.md`)
 - [x] Streamlit uygulamasının geliştirilmesi
 - [ ] Kısıtlı karşı-olgusal açıklama araması (şu an yalnızca sabit senaryolar)
 - [ ] Global SHAP özet grafiği ve model karşılaştırmasında güven aralıkları

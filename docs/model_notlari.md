@@ -65,3 +65,15 @@ Bölgeler artan risk sırasındadır (genel temerrüt oranı %22.1).
 - **Banka modülü:** Model riski bankadan bağımsızdır; bankalar yalnızca yayımlanan şartlar ve referans faiz bakımından ayrışır.
   Bu nedenle modül "onay şansı" değil, **ön uygunluk ve maliyet karşılaştırması** olarak sunulur.
 - **Zaman doğrulaması:** Veri yalnızca 6 aylık bir dönemi kapsadığı için zamansal (out-of-time) doğrulama yapılamamaktadır.
+
+## Ek özellik denemesi (ablasyon)
+
+Gecikme ve ödeme davranışını zenginleştirmek için altı aday özellik temel 6 özelliğe tek tek eklenmiştir
+(`python src/ozellik_deneyi.py`, sonuçlar: `reports/ozellik_deneyi.md`; eğitim verisinde eşleştirilmiş 5 katlı CV).
+
+- Tam ödenen ay sayısı, asgari ödenen ay sayısı, gecikme şiddeti, son 3 ay gecikmesi ve ödeme/limit oranı pratik bir kazanç
+  sağlamamıştır (ΔROC-AUC en fazla +0.001).
+- Fatura trendi (son ekstre ile 6 ay önceki ekstre farkının limite oranı) 5 katmanın 5'inde faydalıdır, ancak kazanç yalnızca
+  yaklaşık +0.003 ROC-AUC'dir.
+- **Karar:** Üretimdeki model değiştirilmemiştir. Kazanç küçüktür ve fatura trendi kullanıcıdan ek bir bilgi (6 ay önceki ekstre borcu)
+  gerektirir; form sadeliği önceliklidir. Bu sonuç, mevcut gecikme özelliklerinin ilgili bilgiyi zaten taşıdığını gösterir.
